@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipCentral AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #090909;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 20px;
+  border-bottom: 1px solid #292929;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.logo span {
+  color: #ff3030;
+}
+
+.badge {
+  background: #251010;
+  color: #ff5555;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+main {
+  max-width: 800px;
+  margin: auto;
+  padding: 25px 16px;
+}
+
+.hero {
+  padding: 20px 0 30px;
+}
+
+.hero small {
+  color: #ff3030;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.hero h1 {
+  font-size: 45px;
+  margin: 15px 0;
+  line-height: 1.1;
+}
+
+.hero h1 span {
+  color: #ff3030;
+}
+
+.hero p,
+.muted {
+  color: #999;
+  line-height: 1.6;
+}
+
+.card {
+  background: #151515;
+  border: 1px solid #303030;
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.step {
+  color: #ff3030;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+h2 {
+  margin: 12px 0 18px;
+  font-size: 20px;
+}
+
+input {
+  width: 100%;
+  background: #080808;
+  color: white;
+  border: 1px solid #444;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin: 8px 0 12px;
+}
+
+button {
+  width: 100%;
+  background: #ed2929;
+  color: white;
+  border: 0;
+  padding: 15px;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+button:disabled {
+  opacity: .45;
+}
+
+.secondary {
+  background: #292929;
+  border: 1px solid #444;
+}
+
+.upload {
+  display: block;
+  border: 2px dashed #555;
+  border-radius: 14px;
+  padding: 30px 15px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.upload p {
+  color: #999;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+input[type=file] {
+  display: none;
+}
+
+video {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 15px;
+  background: black;
+}
+
+.status {
+  color: #bbb;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 14px;
+  padding: 13px;
+  background: #0d0d0d;
+  border: 1px solid #333;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+  padding: 30px;
+}
+
+@media(max-width:500px) {
+  .hero h1 {
+    font-size: 38px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">CLIP<span>CENTRAL</span> AI</div>
+  <div class="badge">AI CLIPPING</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <small>YOUR PERSONAL CLIPPING STUDIO</small>
+  <h1>Turn videos into<br><span>viral moments.</span></h1>
+  <p>Upload your own video and prepare short clips ready to share.</p>
+</section>
+
+<section class="card">
+  <div class="step">01 — BACKEND CONNECTION</div>
+  <h2>Connect ClipCentral</h2>
+
+  <input
+    id="apiBase"
+    type="url"
+    placeholder="https://your-service.onrender.com"
+  >
+
+  <button class="secondary" id="connectButton" onclick="connectBackend()">
+    Connect Backend
+  </button>
+
+  <div class="status" id="apiStatus">
+    Enter your Render backend URL above.
+  </div>
+</section>
+
+<section class="card">
+  <div class="step">02 — VIDEO UPLOAD</div>
+  <h2>Upload your video</h2>
+
+  <label class="upload" for="videoFile">
+    <div style="font-size:35px">⬆️</div>
+    <strong>Choose a video</strong>
+    <p>Select an original video file you own or can edit.</p>
+  </label>
+
+  <input
+    type="file"
+    id="videoFile"
+    accept="video/*"
+  >
+
+  <video id="video" controls playsinline hidden></video>
+
+  <div class="status" id="fileStatus">
+    No video selected.
+  </div>
+
+  <button id="uploadButton" onclick="uploadVideo()" disabled>
+    UPLOAD VIDEO TO BACKEND
+  </button>
+
+  <div class="status" id="uploadStatus">
+    Select a video to begin.
+  </div>
+</section>
+
+<section class="card">
+  <div class="step">03 — CLIP SETTINGS</div>
+  <h2>Choose your clip section</h2>
+
+  <label>
+    Start time (seconds)
+    <input type="number" id="start" value="0" min="0" step="0.1">
+  </label>
+
+  <label>
+    End time (seconds)
+    <input type="number" id="end" value="30" min="0.1" step="0.1">
+  </label>
+
+  <div class="status">
+    These timestamps are saved as your planned clip section.
+    MP4 generation will be added when the video-processing backend is ready.
+  </div>
+</section>
+
+<section class="card">
+  <div class="step">04 — AI MOMENT FINDER</div>
+  <h2>Find viral moments</h2>
+
+  <p class="muted">
+    Automatic AI highlight detection is not connected yet.
+    The next development step is adding video analysis,
+    finding interesting moments, and exporting clips.
+  </p>
+
+  <div class="status">
+    AI moment detection: waiting for integration.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  CLIPCENTRAL AI © 2026
+  <br><br>
+  CREATE. CLIP. GO VIRAL.
+</footer>
+
+<script>
+const video = document.getElementById("video");
+const fileInput = document.getElementById("videoFile");
+
+let selectedFile = null;
+let apiBase = localStorage.getItem("clipcentral_api") || "";
+
+document.getElementById("apiBase").value = apiBase;
+
+async function connectBackend() {
+  apiBase = document.getElementById("apiBase")
+    .value.trim().replace(/\/+$/, "");
+
+  const status = document.getElementById("apiStatus");
+  const button = document.getElementById("connectButton");
+
+  if (!apiBase.startsWith("https://")) {
+    status.textContent = "Enter a valid HTTPS Render URL.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Connecting to ClipCentral backend...";
+
+  try {
+    const response = await fetch(apiBase + "/api/health");
+
+    if (!response.ok) {
+      throw new Error("Backend health check failed.");
+    }
+
+    const data = await response.json();
+
+    if (data.status !== "healthy") {
+      throw new Error("Backend did not return a healthy status.");
+    }
+
+    localStorage.setItem("clipcentral_api", apiBase);
+
+    status.textContent =
+      "CONNECTED! ClipCentral backend is online.";
+
+  } catch (error) {
+    status.textContent =
+      "Could not connect. Check your Render URL and deployment.";
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("video/")) {
+    document.getElementById("fileStatus").textContent =
+      "Please choose a video file.";
+    return;
+  }
+
+  selectedFile = file;
+
+  if (video.src) {
+    URL.revokeObjectURL(video.src);
+  }
+
+  video.src = URL.createObjectURL(file);
+  video.hidden = false;
+
+  document.getElementById("fileStatus").textContent =
+    "Selected: " + file.name +
+    " (" + (file.size / 1024 / 1024).toFixed(1) + " MB)";
+
+  document.getElementById("uploadButton").disabled = false;
+
+  video.onloadedmetadata = () => {
+    document.getElementById("end").value =
+      Math.min(30, video.duration).toFixed(1);
+  };
+});
+
+async function uploadVideo() {
+  const status = document.getElementById("uploadStatus");
+  const button = document.getElementById("uploadButton");
+
+  apiBase = document.getElementById("apiBase")
+    .value.trim().replace(/\/+$/, "");
+
+  if (!apiBase.startsWith("https://")) {
+    status.textContent = "Connect your backend first.";
+    return;
+  }
+
+  if (!selectedFile) {
+    status.textContent = "Choose a video first.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "UPLOADING...";
+
+  status.textContent = "Sending video to your backend...";
+
+  try {
+    const form = new FormData();
+    form.append("video", selectedFile);
+
+    const response = await fetch(apiBase + "/api/upload", {
+      method: "POST",
+      body: form
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Upload failed.");
+    }
+
+    status.textContent =
+      "SUCCESS! " + data.message +
+      " File received: " + data.filename;
+
+  } catch (error) {
+    status.textContent =
+      "Upload failed: " + error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "UPLOAD VIDEO TO BACKEND";
+  }
+}
+</script>
+
+</body>
+</html>
